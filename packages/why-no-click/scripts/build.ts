@@ -45,6 +45,12 @@ const tsc = Bun.spawnSync([process.execPath, join(Bun.resolveSync("typescript/pa
 });
 if (tsc.exitCode !== 0) process.exit(1);
 
+// A bundler can drop the code and keep the export list, which only fails when someone imports it.
+const built = await import(join(dist, "index.js"));
+for (const name of ["explain", "start", "stop"]) {
+  if (typeof built[name] !== "function") throw new Error(`index.js does not export ${name}`);
+}
+
 const bytes = Bun.file(join(dist, "why-no-click.js")).size;
 console.log(`why-no-click.js: ${bytes} bytes, ${Bun.gzipSync(script).length} gzipped`);
 console.log(`bookmarklet.txt: ${Bun.file(join(dist, "bookmarklet.txt")).size} bytes`);

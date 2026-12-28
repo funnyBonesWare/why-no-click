@@ -2,6 +2,10 @@
   command = "bun run build"
   publish = "dist"
 
+# Other versions of Bun can bundle the package without its code.
+[build.environment]
+  BUN_VERSION = "1.5.0"
+
 # Importing a module from another origin needs this header.
 [[headers]]
   for = "/index.js"
