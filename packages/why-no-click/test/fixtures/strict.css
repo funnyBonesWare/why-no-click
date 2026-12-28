@@ -1,0 +1,4 @@
+body { margin: 40px; }
+.wrap { position: relative; width: 300px; height: 120px; }
+.overlay { position: absolute; inset: 0; }
+#target { width: 160px; height: 44px; }

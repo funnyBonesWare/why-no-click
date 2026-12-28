@@ -1,0 +1,636 @@
+/*
+ * The broken desk.
+ * Every exhibit below is broken by real CSS or HTML, and fixed by switching
+ * one class or one attribute. Each block marks its BROKEN and FIXED lines.
+ */
+
+/* ---------- Shared frame: label, card, fix control ---------- */
+
+.exhibit {
+  --tilt: 0deg;
+  --tilt-scale: 1;
+  --i: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label label"
+    "card side"
+    "changed changed";
+  column-gap: 22px;
+  /* Keeps the label on its card when the grid row is taller than the exhibit. */
+  align-content: start;
+  align-items: start;
+}
+
+.exhibit__label {
+  grid-area: label;
+  justify-self: start;
+  position: relative;
+  z-index: 2;
+  max-width: 34ch;
+  margin: 0 0 -10px 12px;
+  padding: 6px 12px 7px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.3;
+  rotate: -2.5deg;
+}
+
+.exhibit__number {
+  margin-right: 8px;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.exhibit__card {
+  grid-area: card;
+  position: relative;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 7px 0 var(--bench-shadow);
+  rotate: calc(var(--tilt) * var(--tilt-scale));
+  animation: card-settle 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation-delay: calc(var(--i) * 90ms);
+}
+
+.exhibit__card--yellow { background: var(--card-yellow); }
+.exhibit__card--pink { background: var(--card-pink); }
+.exhibit__card--green { background: var(--card-green); }
+.exhibit__card--blue { background: var(--card-blue); }
+.exhibit__card--purple { background: var(--card-purple); }
+.exhibit__card--orange { background: var(--card-orange); }
+
+.exhibit__card h3 {
+  margin: 0;
+}
+
+.exhibit__result {
+  margin: 0;
+  padding: 9px 16px;
+  min-height: 44px;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.exhibit__result--empty {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.exhibit__side {
+  grid-area: side;
+  padding-top: 30px;
+}
+
+.exhibit__fix {
+  width: 9rem;
+  padding: 10px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exhibit__fix:active {
+  translate: 3px 3px;
+  box-shadow: none;
+}
+
+.exhibit__changed {
+  grid-area: changed;
+  margin: 0;
+}
+
+.exhibit__changed-inner {
+  display: block;
+  margin-top: 18px;
+  font-size: 0.875rem;
+}
+
+.exhibit__changed code {
+  display: block;
+  margin-top: 4px;
+  padding: 7px 10px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* Buttons inside the exhibits. A working one squashes when pressed. */
+.bench-button {
+  padding: 7px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+
+.bench-button:active {
+  transform: scale(0.94, 0.84);
+}
+
+/* The thing in the way, shown in signal red while a fix is applied. */
+.blocker-film {
+  display: none;
+  position: absolute;
+  z-index: 60;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--signal) 55%, transparent);
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
+  transform-origin: 100% 100%;
+}
+
+.exhibit[data-phase="revealing"] .blocker-film {
+  display: block;
+  animation: film-show 750ms linear both;
+}
+
+.exhibit[data-phase="peeling"] .blocker-film {
+  display: block;
+  animation: film-peel 700ms cubic-bezier(0.5, 0, 0.8, 0.5) both;
+}
+
+.exhibit[data-phase="fixed"] [data-pop] {
+  animation: button-pop 480ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes card-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.05) rotate(3deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.995) rotate(-0.4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes film-show {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  30% { opacity: 0.35; }
+  45%, 100% { opacity: 1; }
+}
+
+@keyframes film-peel {
+  0% { transform: none; }
+  40% { transform: rotate(9deg) skewX(4deg); }
+  100% {
+    transform: translate(130%, -35%) rotate(26deg);
+    opacity: 0;
+  }
+}
+
+@keyframes button-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- 1. Concert ticket ---------- */
+
+.ticket {
+  position: relative;
+  padding: 22px 20px 18px;
+}
+
+.ticket__date {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ticket__band {
+  margin: 10px 0 6px;
+  font-size: 2.25rem;
+}
+
+.ticket__venue {
+  margin: 6px 0 0;
+}
+
+.ticket__stub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--ink);
+}
+
+.ticket__seat {
+  font-weight: 600;
+}
+
+/* BROKEN: a see-through layer lies over the whole ticket. */
+.ticket__veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* FIXED: the layer is taken away. */
+.ticket__veil--lifted {
+  display: none;
+}
+
+.ticket__film {
+  inset: 0;
+}
+
+/* ---------- 2. Cookie notice ---------- */
+
+.cookie {
+  position: relative;
+  min-height: 280px;
+  padding: 18px 18px 0;
+  overflow: hidden;
+}
+
+.cookie__shop {
+  font-size: 1.5rem;
+}
+
+.cookie__nav {
+  margin: 6px 0 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.cookie__copy {
+  margin: 0;
+  max-width: 34ch;
+}
+
+.cookie__notice {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.cookie__notice p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* BROKEN: a leftover slide-in transform turns the notice into its own
+   stacking context, so the button's z-index only counts inside the notice. */
+.cookie__notice--slid-in {
+  transform: translateY(0);
+}
+
+.cookie__accept {
+  position: relative;
+  z-index: 9999;
+  flex: none;
+}
+
+.cookie__promo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding-top: 78px;
+}
+
+.cookie__promo-text {
+  display: block;
+  padding: 8px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.875rem;
+}
+
+.cookie__film {
+  inset: 0;
+}
+
+/* ---------- 3. File upload row ---------- */
+
+.upload {
+  padding: 20px;
+}
+
+.upload__title {
+  font-size: 1.375rem;
+}
+
+.upload__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.upload__type {
+  flex: none;
+  padding: 1px 5px;
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.upload__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload__send-wrap {
+  position: relative;
+  flex: none;
+}
+
+/* BROKEN: left on the button after the upload finished loading. */
+.upload__send--loading {
+  pointer-events: none;
+}
+
+.upload__hint {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+}
+
+.upload__film {
+  inset: -5px;
+}
+
+/* ---------- 4. Delivery address form ---------- */
+
+.address {
+  padding: 18px 20px 20px;
+}
+
+/* BROKEN in the HTML: <fieldset disabled>. FIXED: <fieldset>. */
+.address__fields {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.address__legend {
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.address__field {
+  display: grid;
+  gap: 3px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.address__field--wide {
+  grid-column: 1 / -1;
+}
+
+.address__input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.address__save {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.address__film {
+  inset: -6px;
+}
+
+/* ---------- 5. Recipe card ---------- */
+
+.recipe {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 20px 24px;
+}
+
+.recipe__time {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.recipe__title {
+  font-size: 1.875rem;
+}
+
+.recipe__text {
+  margin: 10px 0 0;
+  max-width: 30ch;
+}
+
+.recipe__link {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: transform 90ms ease-out;
+}
+
+.recipe__link:active {
+  transform: scale(0.94, 0.84);
+}
+
+/* BROKEN: a decorative sheen lies across the card and over the link. */
+.recipe::after {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: -60px;
+  width: 210px;
+  height: 400px;
+  rotate: 24deg;
+  background: rgb(255 255 255 / 0.3);
+}
+
+/* FIXED: clicks pass through the sheen. */
+.recipe--sheen-passthrough::after {
+  pointer-events: none;
+}
+
+.recipe__film {
+  left: -10px;
+  top: -60px;
+  width: 210px;
+  height: 400px;
+  rotate: 24deg;
+}
+
+/* ---------- 6. Message list ---------- */
+
+.messages {
+  padding: 16px;
+}
+
+.messages__list {
+  height: 216px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.messages__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 30px;
+}
+
+.messages__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.messages__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* BROKEN: the list is pulled up under the sticky header's empty space,
+   so the header covers the top of the first Reply button. */
+.messages__items--pulled-up {
+  margin-top: -30px;
+}
+
+.messages__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  border-bottom: 2px solid var(--bench);
+}
+
+.messages__item p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.messages__name {
+  font-weight: 700;
+}
+
+.messages__reply {
+  flex: none;
+}
+
+.messages__film {
+  inset: 0;
+}
+
+/* ---------- Phone: one column, less tilt ---------- */
+
+@media (max-width: 639px) {
+  .exhibit {
+    --tilt-scale: 0.3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "label"
+      "card"
+      "side"
+      "changed";
+  }
+
+  .exhibit__label {
+    rotate: -1deg;
+  }
+
+  .exhibit__side {
+    padding-top: 18px;
+  }
+
+  .exhibit__changed-inner {
+    margin-top: 14px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .exhibit__card,
+  .exhibit[data-phase="fixed"] [data-pop],
+  .exhibit[data-phase="revealing"] .blocker-film,
+  .exhibit[data-phase="peeling"] .blocker-film {
+    animation: none;
+  }
+
+  .bench-button,
+  .recipe__link {
+    transition: none;
+  }
+
+  .bench-button:active,
+  .recipe__link:active {
+    transform: none;
+  }
+}

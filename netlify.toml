@@ -1,0 +1,14 @@
+[build]
+  command = "bun run build"
+  publish = "dist"
+
+# Importing a module from another origin needs this header.
+[[headers]]
+  for = "/index.js"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/why-no-click.js"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

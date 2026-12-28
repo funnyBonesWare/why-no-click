@@ -1,0 +1,37 @@
+{
+  "name": "why-no-click-site",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "dev": "bun run build:package && vite dev",
+    "build:package": "bun run --cwd packages/why-no-click build && bun scripts/copy-package.ts",
+    "build": "bun run build:package && vite build",
+    "serve": "bun scripts/serve.ts",
+    "typecheck": "bun run build:package && tsc --noEmit",
+    "test": "bun run build && bun test ./test --timeout 60000"
+  },
+  "overrides": {
+    "rolldown": "1.2.1",
+    "shell-quote": ">=1.11.0",
+    "cross-spawn": "7.1.2"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-router": "1.170.42",
+    "@tanstack/react-start": "1.168.61",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "nitro": "3.0.260603-beta",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.8.3",
+    "vite": "8.1.7"
+  }
+}

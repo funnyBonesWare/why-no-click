@@ -1,0 +1,205 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "./exhibits.css";
+
+@theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-bench: var(--bench);
+  --color-bench-shadow: var(--bench-shadow);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+}
+
+:root {
+  /* Repair bench palette. Signal red is reserved for the thing in the way. */
+  --bench: oklch(0.9253 0.0099 87.47); /* #E9E6DF */
+  --bench-shadow: oklch(0.8272 0.0174 88.01);
+  --ink: oklch(0.2178 0.0059 91.62); /* #1B1A17 */
+  --ink-soft: oklch(0.4389 0.0134 89.83);
+  --paper: oklch(0.9939 0.0082 91.48);
+  --tape: oklch(0.8996 0.0702 91.22);
+  --signal: oklch(0.5904 0.2135 30.25); /* #E0301E */
+  --card-yellow: oklch(0.8613 0.1592 86.42); /* #FFC93C */
+  --card-pink: oklch(0.7752 0.1362 9.34); /* #FF8FA3 */
+  --card-green: oklch(0.7983 0.0955 165.07); /* #7FD1AE */
+  --card-blue: oklch(0.8071 0.1007 250.45); /* #8EC5FF */
+  --card-purple: oklch(0.818 0.103 295.99); /* #C9B6FF */
+  --card-orange: oklch(0.7874 0.1422 54.65); /* #FF9F5A */
+
+  --radius: 0.25rem;
+  --background: var(--bench);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper);
+  --secondary-foreground: var(--ink);
+  --muted: var(--bench);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--card-yellow);
+  --accent-foreground: var(--ink);
+  --destructive: var(--ink);
+  --destructive-foreground: var(--paper);
+  --border: var(--ink);
+  --input: var(--ink);
+  --ring: var(--ink);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+  }
+
+  code,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Start button: ink slab that squashes when pressed. */
+.start-button {
+  display: inline-block;
+  padding: 0.85rem 1.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  font-weight: 600;
+  font-size: 1.125rem;
+  cursor: pointer;
+  transition: transform 90ms ease-out;
+}
+
+.start-button:active {
+  transform: scale(0.95, 0.86);
+}
+
+/* Bookmarklet link: a strip of masking tape with torn ends. */
+.tape {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.6rem 1.9rem;
+  rotate: -2deg;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+  cursor: grab;
+}
+
+.tape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tape);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 7px) 25%,
+    100% 50%,
+    calc(100% - 7px) 75%,
+    100% 100%,
+    0 100%,
+    7px 75%,
+    0 50%,
+    7px 25%
+  );
+}
+
+.text-link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .start-button {
+    transition: none;
+  }
+
+  .start-button:active {
+    transform: none;
+  }
+}
